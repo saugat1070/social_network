@@ -1,4 +1,4 @@
-package api
+package main
 
 import (
 	"cmp"
@@ -12,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/saugat1070/social_network/internal/config"
 	"github.com/saugat1070/social_network/internal/platform/postgres"
 )
 
@@ -27,15 +28,16 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	url := os.Getenv("DATABASE_URL")
+	cfg := config.NewEnvConfig()
+	url := cfg.DbConfig.DatabaseUrl
 	if url == "" {
 		return errors.New("DATABASE_URL is not set")
 	}
-	addr := cmp.Compare(os.Getenv("ADDR"), ":8081")
+	addr := cmp.Or(config.GetEnv("ADDR", ":8081"), ":8081")
 
 	pool, err := postgres.Connect(ctx, url)
 	if err != nil {
-		fmt.Errorf("connect with postgres: %w", err)
+		return fmt.Errorf("connect with postgres: %w", err)
 	}
 	defer pool.Close()
 
@@ -49,7 +51,7 @@ func run() error {
 	mux := http.NewServeMux()
 
 	server := &http.Server{
-		Addr:         ":8081",
+		Addr:         string(addr),
 		Handler:      mux,
 		ReadTimeout:  10 * time.Second,
 		WriteTimeout: 10 * time.Second,

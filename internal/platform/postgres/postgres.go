@@ -3,7 +3,8 @@ package postgres
 import (
 	"context"
 	"errors"
-	"strings"
+
+	"net/url"
 
 	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database/pgx/v5"
@@ -26,20 +27,24 @@ func Connect(ctx context.Context, url string) (*pgxpool.Pool, error) {
 }
 
 // Migrate applies the migrations that haven't run yet
-func Migrate(url string) error {
+func Migrate(dsn string) error {
 	src, err := iofs.New(db.Migrations, "migrations")
 	if err != nil {
 		return err
 	}
 
-	target := strings.Replace(url, "postgres://", "pgx5://", 1)
-	m, err := migrate.NewWithSourceInstance("iofs", src, target)
+	parsedUrl, err := url.Parse(dsn)
+	if err != nil {
+		return err
+	}
+	parsedUrl.Scheme = "pgx5"
+	m, err := migrate.NewWithSourceInstance("iofs", src, parsedUrl.String())
 	if err != nil {
 		return err
 	}
 
 	defer m.Close()
-	if err := m.Up(); err != nil && errors.Is(err, migrate.ErrNoChange) {
+	if err := m.Up(); err != nil && !errors.Is(err, migrate.ErrNoChange) {
 		return err
 	}
 	return nil
