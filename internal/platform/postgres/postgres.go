@@ -3,6 +3,8 @@ package postgres
 import (
 	"context"
 	"errors"
+	"fmt"
+	"log/slog"
 
 	"net/url"
 
@@ -28,6 +30,7 @@ func Connect(ctx context.Context, url string) (*pgxpool.Pool, error) {
 
 // Migrate applies the migrations that haven't run yet
 func Migrate(dsn string) error {
+	slog.Info("Running migrations...")
 	src, err := iofs.New(db.Migrations, "migrations")
 	if err != nil {
 		return err
@@ -44,9 +47,21 @@ func Migrate(dsn string) error {
 	}
 
 	defer m.Close()
-	if err := m.Up(); err != nil && !errors.Is(err, migrate.ErrNoChange) {
-		return err
+	errUp := m.Up()
+	switch {
+	case errors.Is(errUp, migrate.ErrNoChange):
+		slog.Info("No migrations to apply")
+	case errUp != nil:
+		return fmt.Errorf("migrate up: %w", errUp)
+	default:
+		return fmt.Errorf("migrate up: %w", errUp)
 	}
+	version, dirty, errVersion := m.Version()
+	if errVersion != nil {
+		return fmt.Errorf("migrate version: %w", errVersion)
+	}
+	fmt.Printf(
+		"Migrations applied successfully. Current version: %d, dirty: %v]\n", version, dirty)
 	return nil
 
 }
