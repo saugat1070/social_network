@@ -14,6 +14,7 @@ import (
 
 	"github.com/saugat1070/social_network/internal/config"
 	"github.com/saugat1070/social_network/internal/platform/postgres"
+	"github.com/saugat1070/social_network/internal/user"
 )
 
 func main() {
@@ -45,11 +46,11 @@ func run() error {
 		return fmt.Errorf("migrate: %w", err)
 	}
 
-	// pool connection
-
 	// routes
 	mux := http.NewServeMux()
-
+	// pool connection
+	u := user.New(pool)
+	mux.HandleFunc("POST /user/", u.CreateUser)
 	server := &http.Server{
 		Addr:         string(addr),
 		Handler:      mux,
@@ -60,7 +61,7 @@ func run() error {
 
 	errc := make(chan error, 1)
 	go func() { errc <- server.ListenAndServe() }()
-	slog.Info("Listing", "addr", addr)
+	slog.Info("Server is Running", "port: ", addr)
 
 	select {
 	case err := <-errc:
