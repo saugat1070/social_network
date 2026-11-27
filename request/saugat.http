@@ -1,0 +1,37 @@
+@base = http://localhost:8081
+
+### sign up
+# @name saugat
+
+POST {{base}}/user
+Content-Type: application/json
+
+{
+    "handle":"saugat"
+}
+
+#srbHqWqDoeLwN6tI8zU31t6oY2iaBPr_QKia4z7yKDo
+
+### creating user sudip
+# @name sudip
+POST {{base}}/user
+Content-Type: application/json
+
+{
+    "handle":"sudip"
+}
+
+### Creating a post
+# @name first_post
+POST {{base}}/post
+Authorization: Bearer srbHqWqDoeLwN6tI8zU31t6oY2iaBPr_QKia4z7yKDo
+Content-Type: application/json
+
+{
+    "body":"This is my first post"
+}
+
+
+### Getting all posts of user sudip
+GET  {{base}}/users/{{sudip.response.body.token}}/posts
+Content-Type: application/json

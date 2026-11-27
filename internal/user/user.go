@@ -1,12 +1,16 @@
 package user
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/base64"
+	"errors"
 	"math/rand"
 	"net/http"
 	"regexp"
+	"strings"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/saugat1070/social_network/internal/platform/httpx"
 )
@@ -60,4 +64,47 @@ func (h *Handler) CreateUser(w http.ResponseWriter, r *http.Request) {
 			"token": token,
 		},
 	})
+}
+
+type ctxKey struct{}
+
+func (h *Handler) Auth(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		extractToken := r.Header.Get("Authorization")
+		token, ok := strings.CutPrefix(extractToken, "Bearer ")
+		trimmedToken := strings.TrimSpace(token)
+		if !ok || trimmedToken == "" {
+			httpx.ErrorResponse(w, http.StatusUnauthorized, "missing or invalid authorization header")
+			return
+		}
+		if !ok {
+			httpx.ErrorResponse(w, http.StatusUnauthorized, "missing or invalid authorization header")
+		}
+
+		hash := sha256.Sum256([]byte(trimmedToken))
+		var id int64
+		err := h.db.QueryRow(r.Context(),
+			`
+	select id from users where token_hash = $1
+	`, hash[:],
+		).Scan(&id)
+		if err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				httpx.ErrorResponse(w, http.StatusUnauthorized, "invalid token")
+				return
+			} else {
+				httpx.ServerError(w, r, err)
+			}
+		}
+
+		// Add the user ID to the request context
+		next(w, r.WithContext(context.WithValue(r.Context(), ctxKey{}, id)))
+	}
+}
+
+// id returns the id of the user auth let through
+
+func Id(ctx context.Context) int64 {
+	id, _ := ctx.Value(ctxKey{}).(int64)
+	return id
 }
