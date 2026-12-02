@@ -1,7 +1,8 @@
 @base = http://localhost:8081
 
+@following_user_id = 0cf8583d-470f-4d9e-bf9f-7b95e3a4885b
 ### sign up
-# @name signup
+# @name signup-saugat
 POST {{base}}/create
 Content-Type: application/json
 
@@ -10,6 +11,29 @@ Content-Type: application/json
     "email": "saugat@example.com",
     "password": "supersecret",
     "full_name": "Saugat Giri"
+}
+### log in (identifier = username or email)
+# @name signup-sudip
+POST {{base}}/create
+Content-Type: application/json
+
+{
+    "username": "sudip",
+    "email": "sudip@example.com",
+    "password": "supersecret",
+    "full_name": "Sudip Giri"
+}
+
+### log in (identifier = username or email)
+# @name signup-nisha
+POST {{base}}/create
+Content-Type: application/json
+
+{
+    "username": "Nisha",
+    "email": "nisha@example.com",
+    "password": "supersecret",
+    "full_name": "Nisha Subedi"
 }
 
 ### log in (identifier = username or email)
@@ -34,3 +58,9 @@ Content-Type: application/json
 
 ### Getting all posts of user saugat
 GET {{base}}/users/saugat/posts
+
+### following a user
+# @name follow_user
+POST {{base}}/users/{{following_user_id}}/follow
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.data.access_token}}

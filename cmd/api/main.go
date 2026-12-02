@@ -64,9 +64,12 @@ func run() error {
 	mux.HandleFunc("POST /create", u.CreateUser)
 	mux.HandleFunc("POST /login", u.Login)
 
+	mux.HandleFunc("POST /users/{id}/follow", u.Auth(u.Follow))
+	mux.HandleFunc("DELETE /users/{id}/follow", u.Auth(u.Follow))
+
 	p := posts.New(pool)
 	mux.HandleFunc("POST /post", u.Auth(p.CreatePost))
-	mux.HandleFunc("GET /users/{handle}/posts", p.List)
+	mux.HandleFunc("GET /users/{id}/posts", p.List)
 	server := &http.Server{
 		Addr:         string(addr),
 		Handler:      mux,

@@ -2,6 +2,7 @@ package user
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 
 	"github.com/jackc/pgx/v5"
@@ -11,15 +12,16 @@ import (
 func (h *Handler) target(w http.ResponseWriter, r *http.Request) (string, bool) {
 	var id string
 	ctx := r.Context()
+	fmt.Println("id:", r.PathValue("id"))
 	err := h.db.QueryRow(ctx, `
-	select id from users where username = $1 limit 1`,
-		r.PathValue("handle")).Scan(&id)
+	select id from users where id = $1 limit 1`,
+		r.PathValue("id")).Scan(&id)
 	if errors.Is(err, pgx.ErrNoRows) {
-		http.Error(w, "user not found", http.StatusNotFound)
+		httpx.ErrorResponse(w, http.StatusNotFound, "user is not found")
 		return "", false
 	}
 	if err != nil {
-		http.Error(w, "internal server error", http.StatusInternalServerError)
+		httpx.ServerError(w, r, err)
 		return "", false
 	}
 
@@ -33,6 +35,11 @@ func (h *Handler) Follow(w http.ResponseWriter, r *http.Request) {
 	userId := Id(ctx)
 	followee, ok := h.target(w, r)
 	if !ok {
+		return
+	}
+
+	if userId == followee {
+		httpx.ErrorResponse(w, http.StatusBadRequest, "you cannot follow yourself")
 		return
 	}
 

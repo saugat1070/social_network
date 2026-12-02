@@ -66,5 +66,6 @@ func (j *JWT) Parse(token string) (*Claims, error) {
 	if claims.Subject == "" {
 		return nil, errors.New("token has no subject")
 	}
+	fmt.Printf("%v", claims)
 	return claims, nil
 }
