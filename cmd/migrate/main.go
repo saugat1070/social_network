@@ -16,7 +16,7 @@ func main() {
 	}
 	err := postgres.Migrate(cfg.DbConfig.DatabaseUrl)
 	if err != nil {
-		fmt.Println("Migration failed:", err)
+		fmt.Println("Migration failed: %w", err)
 		os.Exit(1)
 	}
 	fmt.Println("Migration completed successfully.")

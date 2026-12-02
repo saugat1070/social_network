@@ -43,9 +43,9 @@ func run() error {
 	}
 	defer pool.Close()
 
-	if err := postgres.Migrate(url); err != nil {
-		return fmt.Errorf("migrate: %w", err)
-	}
+	// if err := postgres.Migrate(url); err != nil {
+	// 	return fmt.Errorf("migrate: %w", err)
+	// }
 
 	// routes
 	mux := http.NewServeMux()
