@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"log/slog"
 	"os"
 
 	"github.com/saugat1070/social_network/internal/config"
@@ -16,7 +17,8 @@ func main() {
 	}
 	err := postgres.Migrate(cfg.DbConfig.DatabaseUrl)
 	if err != nil {
-		fmt.Println("Migration failed: %w", err)
+		// fmt.Printf("Migration failed: %", err)
+		slog.Error("Migration failed...", "errors", err)
 		os.Exit(1)
 	}
 	fmt.Println("Migration completed successfully.")

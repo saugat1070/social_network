@@ -8,19 +8,19 @@ import (
 	"github.com/saugat1070/social_network/internal/platform/httpx"
 )
 
-func (h *Handler) target(w http.ResponseWriter, r *http.Request) (int64, bool) {
-	var id int64
+func (h *Handler) target(w http.ResponseWriter, r *http.Request) (string, bool) {
+	var id string
 	ctx := r.Context()
 	err := h.db.QueryRow(ctx, `
-	select id from users where id = $1 limit 1`,
+	select id from users where username = $1 limit 1`,
 		r.PathValue("handle")).Scan(&id)
 	if errors.Is(err, pgx.ErrNoRows) {
 		http.Error(w, "user not found", http.StatusNotFound)
-		return 0, false
+		return "", false
 	}
 	if err != nil {
 		http.Error(w, "internal server error", http.StatusInternalServerError)
-		return 0, false
+		return "", false
 	}
 
 	return id, true
@@ -30,7 +30,7 @@ func (h *Handler) target(w http.ResponseWriter, r *http.Request) (int64, bool) {
 // follow make the caller follow the user in the path. Doing it twice is fine
 func (h *Handler) Follow(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	userId := r.Context().Value("userId").(int64)
+	userId := Id(ctx)
 	followee, ok := h.target(w, r)
 	if !ok {
 		return

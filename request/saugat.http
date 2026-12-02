@@ -1,37 +1,36 @@
 @base = http://localhost:8081
 
 ### sign up
-# @name saugat
-
-POST {{base}}/user
+# @name signup
+POST {{base}}/create
 Content-Type: application/json
 
 {
-    "handle":"saugat"
+    "username": "saugat",
+    "email": "saugat@example.com",
+    "password": "supersecret",
+    "full_name": "Saugat Giri"
 }
 
-#srbHqWqDoeLwN6tI8zU31t6oY2iaBPr_QKia4z7yKDo
-
-### creating user sudip
-# @name sudip
-POST {{base}}/user
+### log in (identifier = username or email)
+# @name login
+POST {{base}}/login
 Content-Type: application/json
 
 {
-    "handle":"sudip"
+    "identifier": "saugat",
+    "password": "supersecret"
 }
 
 ### Creating a post
 # @name first_post
 POST {{base}}/post
-Authorization: Bearer srbHqWqDoeLwN6tI8zU31t6oY2iaBPr_QKia4z7yKDo
+Authorization: Bearer {{login.response.body.data.access_token}}
 Content-Type: application/json
 
 {
-    "body":"This is my first post"
+    "body": "This is my first post"
 }
 
-
-### Getting all posts of user sudip
-GET {{base}}/users/srbHqWqDoeLwN6tI8zU31t6oY2iaBPr_QKia4z7yKDo/posts
-Content-Type: application/json
+### Getting all posts of user saugat
+GET {{base}}/users/saugat/posts

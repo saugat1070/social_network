@@ -1,6 +1,6 @@
 create table follows (
-    follower_id bigint not null references users(id),
-    followee_id bigint not null references users(id),
+    follower_id UUID not null references users(id),
+    followee_id UUID not null references users(id),
     created_at timestamp with time zone default now(),
     primary key (follower_id, followee_id),
     constraint no_self_follow check (follower_id <> followee_id)

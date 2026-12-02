@@ -23,8 +23,10 @@ func Connect(ctx context.Context, url string) (*pgxpool.Pool, error) {
 	}
 	if err := pool.Ping(ctx); err != nil {
 		pool.Close()
+		slog.Error("Fail connect Database")
 		return nil, err
 	}
+	slog.Info("Database connected...")
 	return pool, nil
 }
 

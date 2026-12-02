@@ -15,8 +15,8 @@ type Handler struct {
 }
 
 type Post struct {
-	ID        int64     `json:"id"`
-	UserID    int64     `json:"user_id"`
+	ID        string    `json:"id"`
+	UserID    string    `json:"user_id"`
 	Body      string    `json:"body"`
 	CreatedAt time.Time `json:"created_at"`
 }
@@ -66,7 +66,7 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	rows, err := h.db.Query(ctx,
 		`
 		select id, user_id, body, created_at from posts
-		where user_id=(select id from users where handle = $1)
+		where user_id=(select id from users where username = $1)
 		order by created_at desc
 		limit 20`,
 		r.PathValue("handle"))

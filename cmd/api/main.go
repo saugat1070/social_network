@@ -12,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/saugat1070/social_network/internal/auth"
 	"github.com/saugat1070/social_network/internal/config"
 	"github.com/saugat1070/social_network/internal/platform/postgres"
 	"github.com/saugat1070/social_network/internal/posts"
@@ -37,6 +38,15 @@ func run() error {
 	}
 	addr := cmp.Or(config.GetEnv("ADDR", ":8081"), ":8081")
 
+	ttl, err := time.ParseDuration(cmp.Or(config.GetEnv("JWT_TTL", "24h"), "24h"))
+	if err != nil {
+		return fmt.Errorf("parse JWT_TTL: %w", err)
+	}
+	jwtManager, err := auth.NewJWT(config.GetEnv("JWT_SECRET", ""), ttl)
+	if err != nil {
+		return err
+	}
+
 	pool, err := postgres.Connect(ctx, url)
 	if err != nil {
 		return fmt.Errorf("connect with postgres: %w", err)
@@ -50,8 +60,9 @@ func run() error {
 	// routes
 	mux := http.NewServeMux()
 	// pool connection
-	u := user.New(pool)
-	mux.HandleFunc("POST /user", u.CreateUser)
+	u := user.New(pool, jwtManager)
+	mux.HandleFunc("POST /create", u.CreateUser)
+	mux.HandleFunc("POST /login", u.Login)
 
 	p := posts.New(pool)
 	mux.HandleFunc("POST /post", u.Auth(p.CreatePost))
