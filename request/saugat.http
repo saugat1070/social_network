@@ -1,6 +1,6 @@
 @base = http://localhost:8081
 
-@following_user_id = 0cf8583d-470f-4d9e-bf9f-7b95e3a4885b
+@following_user_id = 91f6986d-5d4a-414d-9367-0b06b8c4ae19
 ### sign up
 # @name signup-saugat
 POST {{base}}/create
@@ -53,7 +53,7 @@ Authorization: Bearer {{login.response.body.data.access_token}}
 Content-Type: application/json
 
 {
-    "body": "This is my first post"
+    "body": "k cha thik chau nii timi"
 }
 
 ### Getting all posts of user saugat
@@ -64,3 +64,9 @@ GET {{base}}/users/saugat/posts
 POST {{base}}/users/{{following_user_id}}/follow
 Content-Type: application/json
 Authorization: Bearer {{login.response.body.data.access_token}}
+
+### Getting the home feed of the login user
+# @name home_feed
+GET {{base}}/feed?limit=10&offset=0
+Authorization: Bearer {{login.response.body.data.access_token}}
+Content-Type: application/json

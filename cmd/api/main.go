@@ -14,6 +14,7 @@ import (
 
 	"github.com/saugat1070/social_network/internal/auth"
 	"github.com/saugat1070/social_network/internal/config"
+	"github.com/saugat1070/social_network/internal/feed"
 	"github.com/saugat1070/social_network/internal/platform/postgres"
 	"github.com/saugat1070/social_network/internal/posts"
 	"github.com/saugat1070/social_network/internal/user"
@@ -70,6 +71,11 @@ func run() error {
 	p := posts.New(pool)
 	mux.HandleFunc("POST /post", u.Auth(p.CreatePost))
 	mux.HandleFunc("GET /users/{id}/posts", p.List)
+
+	// routes for feed
+	f := feed.New(pool)
+	mux.HandleFunc("GET /feed", u.Auth(f.List))
+
 	server := &http.Server{
 		Addr:         string(addr),
 		Handler:      mux,
