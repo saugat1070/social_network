@@ -33,5 +33,5 @@ Content-Type: application/json
 
 
 ### Getting all posts of user sudip
-GET  {{base}}/users/{{sudip.response.body.token}}/posts
+GET {{base}}/users/srbHqWqDoeLwN6tI8zU31t6oY2iaBPr_QKia4z7yKDo/posts
 Content-Type: application/json

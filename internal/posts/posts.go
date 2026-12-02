@@ -65,7 +65,7 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	rows, err := h.db.Query(ctx,
 		`
-		select * from posts
+		select id, user_id, body, created_at from posts
 		where user_id=(select id from users where handle = $1)
 		order by created_at desc
 		limit 20`,
@@ -74,12 +74,13 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 		httpx.ServerError(w, r, err)
 		return
 	}
+
 	posts, err := pgx.CollectRows(rows, pgx.RowToStructByPos[Post])
 	if err != nil {
 		httpx.ServerError(w, r, err)
 		return
 	}
-	httpx.DecodeJsonBody(w, r, &httpx.JSONResponse{
+	httpx.JsonResponse(w, &httpx.JSONResponse{
 		Message: "posts retrieved",
 		Status:  http.StatusOK,
 		Data:    posts,
