@@ -67,6 +67,12 @@ Authorization: Bearer {{login.response.body.data.access_token}}
 
 ### Getting the home feed of the login user
 # @name home_feed
-GET {{base}}/feed?limit=10&offset=0
+GET {{base}}/feed?limit=2
+Authorization: Bearer {{login.response.body.data.access_token}}
+Content-Type: application/json
+
+### Getting the home feed of the login user
+# @name home_feed_with_cursor
+GET {{base}}/feed?limit=2&cursor={{home_feed.response.body.data.next_cursor}}
 Authorization: Bearer {{login.response.body.data.access_token}}
 Content-Type: application/json

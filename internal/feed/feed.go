@@ -20,6 +20,11 @@ type Post struct {
 	Username  string    `json:"username"`
 }
 
+type Page struct {
+	NextCursor *string `json:"next_cursor,omitempty"`
+	Posts      []*Post `json:"posts"`
+}
+
 type Handler struct {
 	db *pgxpool.Pool
 }
@@ -42,25 +47,45 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	if page < 1 {
 		page = 1
 	}
-	limit = min(limit, 100)
-	offset := (page - 1) * limit
+	limit = min(limit, 2)
+	var (
+		cursorTime *time.Time
+		cursorId   *string
+	)
+	if cursor := query.Get("cursor"); cursor != "" {
+		t, id, err := decodeCursor(cursor)
+		if err != nil {
+			httpx.ErrorResponse(w, http.StatusBadRequest, "invalid cursor")
+			return
+		}
+		cursorTime, cursorId = &t, &id
+	}
+	println("cursorTime:", cursorTime, "cursorId:", cursorId)
 	rows, _ := h.db.Query(ctx,
 		`select p.id, p.user_id, p.body, p.created_at, u.full_name, u.username
 		from follows f
 		join posts p on f.followee_id = p.user_id
 		join users u on u.id = p.user_id
-		where f.follower_id = $1
+		where f.follower_id = $1 and ($2::timestamp is null or (p.created_at, p.id) < ($2, $3::uuid))
 		order by p.created_at desc
-		limit $2 offset $3
-		`, user.Id(ctx), limit, offset)
+		limit $4
+		`, user.Id(ctx), cursorTime, cursorId, limit+1) // limit+1 for next page cursor
 	posts, err := pgx.CollectRows(rows, pgx.RowToAddrOfStructByPos[Post])
 	if err != nil {
 		httpx.ServerError(w, r, err)
 		return
 	}
+	pageResponse := Page{Posts: posts}
+	if len(posts) > limit {
+		pageResponse.Posts = posts[:limit]
+		last := posts[limit-1]
+		nextCursor := encodeCursor(last.CreatedAt, last.Id)
+		pageResponse.NextCursor = &nextCursor
+
+	}
 	httpx.JsonResponse(w, &httpx.JSONResponse{
 		Message: "home feed",
 		Status:  http.StatusOK,
-		Data:    posts,
+		Data:    pageResponse,
 	})
 }
